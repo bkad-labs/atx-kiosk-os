@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Austin Community Kiosk OS</title>
+  <title>ATX Local Pulse — Kiosk OS v2</title>
+  <!-- Offline-compatible QR Code generator library -->
+  <script src="https://cloudflare.com"></script>
   <style>
     body {
       margin: 0; font-family: Arial, sans-serif;
       background: #0f172a; color: #f8fafc;
-      display: flex; flex-direction: column; height: 100vh;
+      display: flex; flex-direction: column; height: 100vh; user-select: none;
     }
     header {
       background: #1e293b; padding: 16px 24px;
@@ -28,51 +30,93 @@
     }
     button {
       background: #38bdf8; color: #0f172a; border: none;
-      padding: 14px 18px; border-radius: 10px; font-size: 16px;
+      padding: 15px 18px; border-radius: 10px; font-size: 16px;
       font-weight: bold; cursor: pointer; margin-top: 10px; width: 100%;
     }
     button:active { transform: scale(0.98); }
-    .track-btn { background: #22c55e; margin-bottom: 8px; text-align: left; }
+    .track-btn { background: #22c55e; margin-bottom: 10px; text-align: left; }
+    .stop-btn { background: #ef4444; color: white; margin-top: 6px; }
     footer {
       padding: 10px 24px; background: #020617; font-size: 12px;
       color: #94a3b8; display: flex; justify-content: space-between;
+    }
+    /* QR Modal Popup */
+    #qr-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      justify-content: center; align-items: center; z-index: 100;
+    }
+    .qr-box {
+      background: #1e293b; border: 2px solid #38bdf8;
+      border-radius: 16px; padding: 30px; text-align: center; max-width: 340px;
+    }
+    #qrcode {
+      background: white; padding: 14px; border-radius: 10px;
+      display: inline-block; margin: 16px 0;
     }
   </style>
 </head>
 <body>
   <header>
     <div><strong>ATX LOCAL PULSE</strong> • Interactive Community Hub</div>
-    <div id="status">Offline-First Ready</div>
+    <div id="clock">Round Rock / ATX • Offline-First</div>
   </header>
 
   <div class="main-grid">
+    <!-- Left Zone: Local Business Spotlight & House Wi-Fi -->
     <div class="card">
       <div>
-        <h2>Neighborhood Deals</h2>
+        <h2>Neighborhood Deals & Host Perks</h2>
         <div class="ad-banner">
           <h3 id="ad-title">South Congress Coffee Co.</h3>
-          <p id="ad-desc">Tap below to claim 15% off any iced latte next door!</p>
+          <p id="ad-desc">Tap below to scan & claim 15% off any iced latte next door!</p>
         </div>
+        <button onclick="openQR('ad_claim', 'South Congress Coffee - 15% Off', 'https://github.com')">
+          Tap to Unlock QR Coupon
+        </button>
+        <button style="background:#a855f7; color:white;" onclick="openQR('wifi_scan', 'Host Shop Guest Wi-Fi', 'WIFI:T:WPA;S:ShopGuestWiFi;P:coffee123;;')">
+          Free Guest Wi-Fi QR Code
+        </button>
       </div>
-      <button onclick="logEvent('ad_claim', document.getElementById('ad-title').innerText)">
-        Tap to Unlock QR Coupon
-      </button>
+      <div style="font-size:13px; color:#94a3b8; text-align:center;">
+        Want your local business or music featured here? Tap below!
+        <button style="background:#334155; color:#f8fafc; font-size:14px; padding:10px;"
+                onclick="openQR('partner_inquiry', 'Feature Your Brand on ATX Local Pulse', 'https://github.com')">
+          Feature Your Business / Music
+        </button>
+      </div>
     </div>
 
+    <!-- Right Zone: Local Austin Music Deck -->
     <div class="card">
       <div>
-        <h2>Featured Austin Artists</h2>
-        <button class="track-btn" onclick="logEvent('music_play', 'Track 1 - Your Original Single')">
+        <h2>Featured Local Artists</h2>
+        <button class="track-btn" onclick="playTrack('Your Original Single', '/static/music/track1.mp3', 'https://github.com')">
           ▶ Play: Your Original Single (Preview)
         </button>
-        <button class="track-btn" onclick="logEvent('music_play', 'Track 2 - East Side Midnight')">
+        <button class="track-btn" onclick="playTrack('East Side Midnight', '/static/music/track2.mp3', 'https://github.com')">
           ▶ Play: East Side Midnight (ATX Indie)
         </button>
-        <button class="track-btn" onclick="logEvent('music_play', 'Track 3 - Barton Springs Groove')">
+        <button class="track-btn" onclick="playTrack('Barton Springs Groove', '/static/music/track3.mp3', 'https://github.com')">
           ▶ Play: Barton Springs Groove (ATX Indie)
         </button>
+        <button class="stop-btn" onclick="stopTrack()">■ Stop Audio</button>
       </div>
-      <div id="toast" style="color:#38bdf8; font-weight:bold; min-height:24px;"></div>
+
+      <div>
+        <div id="now-playing" style="color:#38bdf8; font-weight:bold; margin-bottom:8px;">Ready — Tap any track to preview</div>
+        <audio id="audio-player" style="width:100%;" controls></audio>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scannable QR Code Popup -->
+  <div id="qr-modal" onclick="closeQR()">
+    <div class="qr-box" onclick="event.stopPropagation()">
+      <h3 id="qr-title" style="margin-top:0; color:#38bdf8;">Scan With Your Phone</h3>
+      <div id="qrcode"></div>
+      <p style="font-size:13px; color:#cbd5e1;">Point your phone camera at the code to save it instantly.</p>
+      <button onclick="closeQR()">Done / Back to Kiosk</button>
     </div>
   </div>
 
@@ -82,13 +126,42 @@
   </footer>
 
   <script>
+    const player = document.getElementById("audio-player");
+
     function logEvent(eventType, itemName) {
-      document.getElementById("toast").innerText = "Playing / Selected: " + itemName;
       fetch("/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event_type: eventType, item_name: itemName })
       });
+    }
+
+    function playTrack(title, filePath, artistUrl) {
+      document.getElementById("now-playing").innerText = "Now Playing: " + title;
+      player.src = filePath;
+      player.play().catch(() => {
+        document.getElementById("now-playing").innerText = "Add " + filePath + " to play audio!";
+      });
+      logEvent("music_play", title);
+    }
+
+    function stopTrack() {
+      player.pause();
+      player.currentTime = 0;
+      document.getElementById("now-playing").innerText = "Audio Stopped";
+    }
+
+    function openQR(eventType, title, url) {
+      logEvent(eventType, title);
+      document.getElementById("qr-title").innerText = title;
+      const qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, { text: url, width: 180, height: 180 });
+      document.getElementById("qr-modal").style.display = "flex";
+    }
+
+    function closeQR() {
+      document.getElementById("qr-modal").style.display = "none";
     }
   </script>
 </body>
