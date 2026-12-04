@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Austin Community Kiosk OS</title>
+  <style>
+    body {
+      margin: 0; font-family: Arial, sans-serif;
+      background: #0f172a; color: #f8fafc;
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    header {
+      background: #1e293b; padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #38bdf8;
+    }
+    .main-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr;
+      gap: 20px; padding: 20px; flex: 1;
+    }
+    .card {
+      background: #1e293b; border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ad-banner {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-radius: 10px; padding: 24px; text-align: center;
+    }
+    button {
+      background: #38bdf8; color: #0f172a; border: none;
+      padding: 14px 18px; border-radius: 10px; font-size: 16px;
+      font-weight: bold; cursor: pointer; margin-top: 10px; width: 100%;
+    }
+    button:active { transform: scale(0.98); }
+    .track-btn { background: #22c55e; margin-bottom: 8px; text-align: left; }
+    footer {
+      padding: 10px 24px; background: #020617; font-size: 12px;
+      color: #94a3b8; display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>ATX LOCAL PULSE</strong> • Interactive Community Hub</div>
+    <div id="status">Offline-First Ready</div>
+  </header>
+
+  <div class="main-grid">
+    <div class="card">
+      <div>
+        <h2>Neighborhood Deals</h2>
+        <div class="ad-banner">
+          <h3 id="ad-title">South Congress Coffee Co.</h3>
+          <p id="ad-desc">Tap below to claim 15% off any iced latte next door!</p>
+        </div>
+      </div>
+      <button onclick="logEvent('ad_claim', document.getElementById('ad-title').innerText)">
+        Tap to Unlock QR Coupon
+      </button>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>Featured Austin Artists</h2>
+        <button class="track-btn" onclick="logEvent('music_play', 'Track 1 - Your Original Single')">
+          ▶ Play: Your Original Single (Preview)
+        </button>
+        <button class="track-btn" onclick="logEvent('music_play', 'Track 2 - East Side Midnight')">
+          ▶ Play: East Side Midnight (ATX Indie)
+        </button>
+        <button class="track-btn" onclick="logEvent('music_play', 'Track 3 - Barton Springs Groove')">
+          ▶ Play: Barton Springs Groove (ATX Indie)
+        </button>
+      </div>
+      <div id="toast" style="color:#38bdf8; font-weight:bold; min-height:24px;"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Anonymous foot-traffic counter • No video or personal data recorded</span>
+    <span><a href="/stats" style="color:#38bdf8;">View Live Analytics JSON</a></span>
+  </footer>
+
+  <script>
+    function logEvent(eventType, itemName) {
+      document.getElementById("toast").innerText = "Playing / Selected: " + itemName;
+      fetch("/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event_type: eventType, item_name: itemName })
+      });
+    }
+  </script>
+</body>
+</html>
