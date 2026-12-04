@@ -36,7 +36,7 @@ atx-kiosk-os/
 
 ## Roadmap
 - [x] **Phase 1:** Core offline-first Flask backend, SQLite interaction tracker, and dual-zone touch UI
-- [ ] **Phase 2:** Local MP3 audio preview player + dynamic QR code generation for mobile coupon/playlist handoff
+- [x] **Phase 2:** Local MP3 audio preview player + dynamic QR code generation for mobile coupon/playlist handoff
 - [ ] **Phase 3:** OpenCV/YOLO edge-AI anonymous foot-traffic & dwell-time counter (zero-storage RAM processing)
 - [ ] **Phase 4:** OS/BIOS lockdown hardening and deployment onto surplus commercial touchscreen hardware in the Austin/Round Rock area
 
