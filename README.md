@@ -42,4 +42,4 @@ atx-kiosk-os/
 
 See [CHANGELOG.md](CHANGELOG.md) for engineering notes and version history.
 ---
-Built by **bkad-labs**
+Built by **bkad-labs** Dec3rd2026
