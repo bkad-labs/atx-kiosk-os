@@ -40,5 +40,6 @@ atx-kiosk-os/
 - [ ] **Phase 3:** OpenCV/YOLO edge-AI anonymous foot-traffic & dwell-time counter (zero-storage RAM processing)
 - [ ] **Phase 4:** OS/BIOS lockdown hardening and deployment onto surplus commercial touchscreen hardware in the Austin/Round Rock area
 
+See [CHANGELOG.md](CHANGELOG.md) for engineering notes and version history.
 ---
 Built by **bkad-labs**
