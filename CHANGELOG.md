@@ -1,3 +1,19 @@
+markdown
+## v3.0 — Privacy-First Edge-AI Foot-Traffic Counter (`people_counter.py`)
+### Feature Overview
+Added an offline OpenCV computer-vision background service (`people_counter.py`) that detects viewer presence via USB webcam in RAM, discards every frame immediately (zero disk writes/zero PII), and posts anonymous `camera_impression` events to the local Flask telemetry API (`/track`).
+
+### Troubleshooting & Engineering Resolutions
+1. **Python 3.15 & OpenCV 5.x API Compatibility:**
+   - *Issue:* Installing default `opencv-python` on Python 3.15 pulled OpenCV `5.1.0.95`, raising `AttributeError: module 'cv2' has no attribute 'CascadeClassifier'`.
+   - *Resolution:* Configured a dedicated Python 3.12 runtime environment via the Windows Python Install Manager and pinned the dependency to OpenCV 4.x (`"opencv-python<5"`), restoring stable Haar cascade detection.
+2. **Windows Camera Initialization & Local Loopback Routing:**
+   - *Issue:* Initial webcam capture exhibited Windows MSMF driver wake-up latency, and local `urllib` telemetry requests required explicit `localhost` loopback resolution on Windows 10.
+   - *Resolution:* Verified camera initialization behavior and routed local HTTP POST requests directly to `http://localhost:5000/track` with an 8-second cooldown debounce to prevent duplicate counts while a viewer interacts with the screen.
+3. **End-to-End Verification:**
+   - Confirmed live `camera_impression` events logging alongside touchscreen `ad_claim`, `music_play`, and `wifi_scan` metrics in `kiosk_analytics.db` via `/stats`.
+
+---
 # Engineering & Architecture Changelog
 
 ## v2.1 — Air-Gapped Server-Side QR Generation Fix
