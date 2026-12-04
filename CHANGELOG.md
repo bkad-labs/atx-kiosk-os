@@ -1,4 +1,12 @@
-markdown
+## v4.0 — Visual Advertiser & Host ROI Report Dashboard (`/dashboard`)
+### Feature Overview
+Built a dedicated visual reporting interface (`/dashboard`) that transforms raw SQLite interaction logs into an executive-ready Proof-of-Engagement report for host venues and local business sponsors.
+
+### Key Capabilities
+- **Executive KPI Summary Cards:** Aggregates real-time totals for Camera Impressions, Total Screen Taps, QR Deals Claimed, Music Previews, Guest Wi-Fi Scans, and calculated **Tap-Through Engagement Rate (%)**.
+- **Campaign & Track Breakdown Table:** Queries SQLite (`GROUP BY event_type, item_name ORDER BY COUNT(*) DESC`) and renders relative engagement progress bars so local advertisers and independent artists can see exact conversion performance at a glance.
+
+---
 ## v3.0 — Privacy-First Edge-AI Foot-Traffic Counter (`people_counter.py`)
 ### Feature Overview
 Added an offline OpenCV computer-vision background service (`people_counter.py`) that detects viewer presence via USB webcam in RAM, discards every frame immediately (zero disk writes/zero PII), and posts anonymous `camera_impression` events to the local Flask telemetry API (`/track`).
