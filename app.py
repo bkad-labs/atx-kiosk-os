@@ -1,6 +1,8 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_file
 import sqlite3
 from datetime import datetime
+import qrcode
+import io
 
 app = Flask(__name__)
 DB_NAME = "kiosk_analytics.db"
@@ -22,6 +24,15 @@ def init_db():
 @app.route("/")
 def home():
     return render_template("index.html")
+
+@app.route("/qr")
+def make_qr():
+    url = request.args.get("url", "https://github.com")
+    img = qrcode.make(url)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return send_file(buf, mimetype="image/png")
 
 @app.route("/track", methods=["POST"])
 def track():

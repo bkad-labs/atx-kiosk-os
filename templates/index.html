@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <title>ATX Local Pulse — Kiosk OS v2</title>
   <!-- Offline-compatible QR Code generator library -->
-  <script src="https://cloudflare.com"></script>
+  
   <style>
     body {
       margin: 0; font-family: Arial, sans-serif;
@@ -152,13 +152,12 @@
     }
 
     function openQR(eventType, title, url) {
-      logEvent(eventType, title);
-      document.getElementById("qr-title").innerText = title;
-      const qrContainer = document.getElementById("qrcode");
-      qrContainer.innerHTML = "";
-      new QRCode(qrContainer, { text: url, width: 180, height: 180 });
-      document.getElementById("qr-modal").style.display = "flex";
-    }
+   logEvent(eventType, title);
+   document.getElementById("qr-title").innerText = title;
+   const qrContainer = document.getElementById("qrcode");
+   qrContainer.innerHTML = `<img src="/qr?url=${encodeURIComponent(url)}" width="180" height="180" alt="QR Code" />`;
+   document.getElementById("qr-modal").style.display = "flex";
+ }
 
     function closeQR() {
       document.getElementById("qr-modal").style.display = "none";
