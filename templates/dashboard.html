@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ATX Local Pulse — Advertiser & Host ROI Report</title>
+  <style>
+    body {
+      margin: 0; font-family: Arial, sans-serif;
+      background: #0f172a; color: #f8fafc; padding: 24px;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #38bdf8; padding-bottom: 16px; margin-bottom: 24px;
+    }
+    .btn {
+      background: #38bdf8; color: #0f172a; text-decoration: none;
+      padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 14px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px; margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: #1e293b; border-radius: 12px; padding: 20px;
+      border-left: 4px solid #38bdf8;
+    }
+    .kpi-card h4 { margin: 0 0 8px 0; color: #94a3b8; font-size: 13px; text-transform: uppercase; }
+    .kpi-card .num { font-size: 32px; font-weight: bold; color: #f8fafc; }
+    .panel {
+      background: #1e293b; border-radius: 12px; padding: 20px;
+    }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 12px;
+    }
+    th, td {
+      text-align: left; padding: 12px; border-bottom: 1px solid #334155;
+    }
+    th { color: #94a3b8; font-size: 13px; text-transform: uppercase; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold;
+      background: #334155; color: #38bdf8;
+    }
+    .bar-bg {
+      background: #0f172a; border-radius: 6px; height: 10px; width: 100%; overflow: hidden;
+    }
+    .bar-fill {
+      background: #22c55e; height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1 style="margin:0;">ATX Local Pulse • Sponsor & Host Analytics</h1>
+      <p style="margin:4px 0 0 0; color:#94a3b8;">Offline-First Proof-of-Engagement Report • Powered by bkad-labs</p>
+    </div>
+    <div>
+      <a href="/" class="btn">← Back to Kiosk Screen</a>
+    </div>
+  </div>
+
+  <!-- Top KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="border-color:#a855f7;">
+      <h4>Camera Impressions</h4>
+      <div class="num">{{ impressions }}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#22c55e;">
+      <h4>Total Screen Taps</h4>
+      <div class="num">{{ total_taps }}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#38bdf8;">
+      <h4>QR Deals Claimed</h4>
+      <div class="num">{{ ad_claims }}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#f59e0b;">
+      <h4>Music Previews</h4>
+      <div class="num">{{ music_plays }}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#ec4899;">
+      <h4>Guest Wi-Fi Scans</h4>
+      <div class="num">{{ wifi_scans }}</div>
+    </div>
+    <div class="kpi-card" style="border-color:#10b981;">
+      <h4>Tap-Through Rate</h4>
+      <div class="num">{{ engagement_rate }}%</div>
+    </div>
+  </div>
+
+  <!-- Detailed Campaign Breakdown -->
+  <div class="panel">
+    <h2 style="margin-top:0;">Campaign & Track Performance Breakdown</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Campaign / Artist Track</th>
+          <th>Total Actions</th>
+          <th style="width:30%;">Engagement Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set max_count = rows[0][2] if rows else 1 %}
+        {% for row in rows %}
+        <tr>
+          <td><span class="badge">{{ row[0] }}</span></td>
+          <td><strong>{{ row[1] }}</strong></td>
+          <td>{{ row[2] }}</td>
+          <td>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width: {{ (row[2] / max_count * 100)|round }}%;"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
