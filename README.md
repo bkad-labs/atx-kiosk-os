@@ -54,4 +54,4 @@ atx-kiosk-os/
 - [ ] **v7.0:** Hardware deployment onto a 2-in-1 convertible touchscreen laptop in Tent Mode with BIOS/OS lockdown and 30-day pilot trial in Round Rock / Austin
 
 ---
-Built by **bkad-labs** • See [CHANGELOG.md](CHANGELOG.md) for detailed architecture and troubleshooting logs.
+Built by **bkad-labs** start date 12/3/2026• See [CHANGELOG.md](CHANGELOG.md) for detailed architecture and troubleshooting logs.
