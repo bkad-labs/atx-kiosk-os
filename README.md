@@ -1,45 +1,57 @@
-# ATX Local Pulse — Offline-First Community Kiosk OS
+# ATX Local Pulse — Air-Gapped Community & Edge-AI Kiosk OS
 
-An interactive, edge-computing digital kiosk operating interface built with **Python (Flask)**, **SQLite**, and **HTML/CSS/JavaScript**. Designed for local venues, coffee shops, and community hubs to showcase independent Austin musicians alongside hyper-local neighborhood offers—while tracking real-time engagement completely offline.
+An offline-first, edge-computing digital kiosk operating system built with **Python (Flask)**, **OpenCV**, **SQLite**, and **HTML5/CSS3/JavaScript**. Designed for independent coffee shops, venues, and neighborhood hubs to spotlight local Austin/Round Rock musicians alongside hyper-local business deals and an interactive offline neighborhood map—while capturing privacy-safe engagement telemetry without cloud dependencies.
 
-## Why This Project Exists
-Public smart-city kiosks and commercial indoor screens rely on constant cloud connectivity and passive video loops. **ATX Local Pulse** takes an **offline-first, privacy-focused edge architecture** approach:
-- **Zero-Downtime Local Execution:** Runs locally on Linux/Windows kiosk hardware so venue Wi-Fi dropouts never interrupt playback or touchscreen responsiveness.
-- **Proof-of-Engagement Analytics:** Logs every touchscreen tap, coupon claim, and track preview into a local SQLite database (`kiosk_analytics.db`) with a JSON telemetry endpoint (`/stats`) for transparent advertiser reporting.
-- **Privacy-by-Design:** Built to pair with local OpenCV edge-vision models that count anonymous passerby impressions in RAM without recording or storing video or personally identifiable information (PII).
+## Key Features (v6.1)
+- **3-Column Touchscreen Interface (`index.html`):**
+  - **Neighborhood Deals & Host Wi-Fi:** Displays local sponsor offers and one-tap guest Wi-Fi QR codes.
+  - **Air-Gapped Interactive Neighborhood Map:** Self-contained percentage-coordinate map overlay supporting custom local map graphics (`/static/map/neighborhood.png`) and clickable color-coded pins (*You Are Here*, *Local Deals*, *Music Venues*) that generate instant mobile walking-direction QR codes.
+  - **Local Artist Audio Deck:** Plays offline `.mp3` track previews (`/static/music/track1-3.mp3`) with playback controls and engagement logging.
+- **Server-Side Python QR Engine (`/qr`):** Generates crisp `PNG` QR codes dynamically in memory (`qrcode[pil]` + `io.BytesIO`) with zero external JavaScript CDNs or disk writes.
+- **Privacy-First Edge-AI Foot-Traffic Counter (`people_counter.py`):** Background OpenCV Haar-cascade detector that counts anonymous viewer attention in RAM and immediately discards every frame (zero video/images saved, zero PII), posting debounced `camera_impression` events to `/track`.
+- **Visual Advertiser & Host ROI Dashboard (`/dashboard`):** Transforms SQLite telemetry into KPI cards (*Camera Impressions*, *Total Screen Taps*, *QR Deals Claimed*, *Music Previews*, *Guest Wi-Fi Scans*, and *Tap-Through Rate %*) with a rolling **Last 30 Days vs. All-Time** filter.
+- **PIN-Protected Local CMS (`/admin` & `/login`):** Touchscreen keypad authentication protecting `/admin` and `/dashboard`, allowing operators to update sponsors, guest Wi-Fi strings, track titles, and map pin coordinates (`config.json`) directly on the device without editing code.
+- **1-Click Windows Kiosk Launcher (`start_kiosk.bat`):** Boots the Flask server, OpenCV background tracker, and Chrome in locked `--kiosk` full-screen mode from a single shortcut.
 
 ## Tech Stack
-- **Backend & Telemetry:** Python 3, Flask, SQLite3
-- **Frontend Kiosk UI:** HTML5, CSS3, Vanilla JavaScript (designed for Chromium `--kiosk` full-screen mode)
-- **Target Edge Hardware:** Mini PC / Raspberry Pi 5 + 22" Capacitive Touchscreen + USB Audio & Webcam
+- **Backend & QR Generation:** Python 3.12, Flask, SQLite3, `qrcode[pil]`, Pillow
+- **Edge Computer Vision:** OpenCV (`opencv-python<5`)
+- **Frontend UI:** HTML5, CSS3 Grid, Vanilla JavaScript (zero external CDN dependencies)
+- **Target Hardware:** 2-in-1 Convertible Touchscreen Laptop (Tent Mode) or Mini PC + Commercial Touchscreen
 
 ## Project Structure
 ```text
 atx-kiosk-os/
-├── app.py                # Flask web server, SQLite initialization, and /track + /stats APIs
+├── app.py                # Flask web server, PIN auth, JSON CMS, QR generator, & SQLite APIs
+├── people_counter.py     # Background OpenCV zero-storage foot-traffic impression counter
+├── start_kiosk.bat       # 1-click launcher for backend services + Chrome --kiosk mode
 ├── templates/
-│   └── index.html        # Full-screen touch interface (Local Deals + Indie Music Deck)
+│   ├── index.html        # 3-column customer-facing touchscreen UI & interactive map
+│   ├── dashboard.html    # Advertiser & host venue ROI analytics dashboard
+│   ├── admin.html        # Local content & map pin configuration manager
+│   └── login.html        # Touchscreen numeric PIN keypad
+├── static/
+│   ├── map/              # Custom local neighborhood map image (neighborhood.png)
+│   └── music/            # Local artist MP3 previews (ignored in git)
+├── CHANGELOG.md          # Engineering logs & root-cause troubleshooting history
 └── README.md
 ```
 
-## Quick Start (Local Development)
-1. **Install dependencies:**
+## Quick Start
+1. **Install dependencies (Python 3.12):**
    ```bash
-   python -m pip install flask
+   py -3.12 -m pip install flask qrcode[pil] "opencv-python<5"
    ```
-2. **Run the Kiosk server:**
-   ```bash
-   python app.py
-   ```
-3. **Open in Kiosk Mode:**
-   Navigate to `http://127.0.0.1:5000` in Chrome or Edge and press `F11` for full-screen kiosk view. View live interaction metrics at `http://127.0.0`.
+2. **Launch Full Kiosk Stack (Windows):**
+   Double-click `start_kiosk.bat` (or run `py -3.12 app.py` and `py -3.12 people_counter.py` separately and open `http://127.0.0.1:5000`).
+3. **Operator Access:**
+   Tap **ROI Dashboard** or **Admin** in the footer and enter the configured `ADMIN_PIN` (default: `2026`).
 
 ## Roadmap
-- [x] **Phase 1:** Core offline-first Flask backend, SQLite interaction tracker, and dual-zone touch UI
-- [x] **Phase 2:** Local MP3 audio preview player + dynamic QR code generation for mobile coupon/playlist handoff
-- [ ] **Phase 3:** OpenCV/YOLO edge-AI anonymous foot-traffic & dwell-time counter (zero-storage RAM processing)
-- [ ] **Phase 4:** OS/BIOS lockdown hardening and deployment onto surplus commercial touchscreen hardware in the Austin/Round Rock area
+- [x] **v1.0 – v2.1:** Offline Flask/SQLite core, local audio preview deck, and server-side Python QR generation
+- [x] **v3.0 – v4.2:** OpenCV zero-storage webcam impression counter and 30-day/All-Time ROI dashboard
+- [x] **v5.0 – v6.1:** PIN-protected `/admin` CMS, air-gapped interactive neighborhood map, and 1-click launcher
+- [ ] **v7.0:** Hardware deployment onto a 2-in-1 convertible touchscreen laptop in Tent Mode with BIOS/OS lockdown and 30-day pilot trial in Round Rock / Austin
 
-See [CHANGELOG.md](CHANGELOG.md) for engineering notes and version history.
 ---
-Built by **bkad-labs** Dec3rd2026
+Built by **bkad-labs** • See [CHANGELOG.md](CHANGELOG.md) for detailed architecture and troubleshooting logs.
