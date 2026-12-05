@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
+from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for, session
 import sqlite3
 from datetime import datetime
 import qrcode
@@ -7,6 +7,9 @@ import json
 import os
 
 app = Flask(__name__)
+app.secret_key = "bkad-labs-offline-kiosk-secret-key"
+ADMIN_PIN = "2026"  # Change this 4-digit PIN anytime you want!
+
 DB_NAME = "kiosk_analytics.db"
 CONFIG_FILE = "config.json"
 
@@ -50,11 +53,26 @@ def init_db():
 
 @app.route("/")
 def home():
+    session.pop("unlocked", None)  # Automatically re-locks Admin/Dashboard whenever returning to Kiosk screen!
     cfg = load_config()
     return render_template("index.html", cfg=cfg)
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    next_page = request.args.get("next", "/admin")
+    error = False
+    if request.method == "POST":
+        if request.form.get("pin") == ADMIN_PIN:
+            session["unlocked"] = True
+            return redirect(next_page)
+        error = True
+    return render_template("login.html", next_page=next_page, error=error)
+
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
+    if not session.get("unlocked"):
+        return redirect(url_for("login", next="/admin"))
+
     cfg = load_config()
     saved = False
     if request.method == "POST":
@@ -106,6 +124,9 @@ def stats():
 
 @app.route("/dashboard")
 def dashboard():
+    if not session.get("unlocked"):
+        return redirect(url_for("login", next="/dashboard"))
+
     period = request.args.get("period", "30d")
     conn = sqlite3.connect(DB_NAME)
     c = conn.cursor()

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Operator PIN Required</title>
+  <style>
+    body {
+      margin: 0; font-family: Arial, sans-serif;
+      background: #0f172a; color: #f8fafc;
+      display: flex; justify-content: center; align-items: center; height: 100vh; user-select: none;
+    }
+    .pin-box {
+      background: #1e293b; border: 2px solid #38bdf8;
+      border-radius: 16px; padding: 28px; text-align: center; width: 300px;
+    }
+    input {
+      width: 100%; box-sizing: border-box; text-align: center;
+      font-size: 28px; letter-spacing: 10px; padding: 12px;
+      border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: #38bdf8; margin-bottom: 14px;
+    }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    button {
+      background: #334155; color: #f8fafc; border: none;
+      padding: 16px; border-radius: 10px; font-size: 20px; font-weight: bold; cursor: pointer;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-go { background: #22c55e; color: #0f172a; }
+    .btn-clear { background: #ef4444; }
+    .err { color: #f87171; font-size: 14px; margin-bottom: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="pin-box">
+    <h2 style="margin-top:0; color:#38bdf8;">Operator PIN</h2>
+    {% if error %}
+    <div class="err">Incorrect PIN — Try Again</div>
+    {% endif %}
+    <form method="POST">
+      <input type="password" id="pin-input" name="pin" maxlength="6" readonly required />
+      <div class="keypad">
+        <button type="button" onclick="addDigit('1')">1</button>
+        <button type="button" onclick="addDigit('2')">2</button>
+        <button type="button" onclick="addDigit('3')">3</button>
+        <button type="button" onclick="addDigit('4')">4</button>
+        <button type="button" onclick="addDigit('5')">5</button>
+        <button type="button" onclick="addDigit('6')">6</button>
+        <button type="button" onclick="addDigit('7')">7</button>
+        <button type="button" onclick="addDigit('8')">8</button>
+        <button type="button" onclick="addDigit('9')">9</button>
+        <button type="button" class="btn-clear" onclick="clearPin()">C</button>
+        <button type="button" onclick="addDigit('0')">0</button>
+        <button type="submit" class="btn-go">OK</button>
+      </div>
+    </form>
+    <a href="/" style="color:#94a3b8; font-size:14px; text-decoration:none;">← Cancel & Return to Kiosk</a>
+  </div>
+
+  <script>
+    function addDigit(d) {
+      const inp = document.getElementById("pin-input");
+      if (inp.value.length < 6) inp.value += d;
+    }
+    function clearPin() {
+      document.getElementById("pin-input").value = "";
+    }
+  </script>
+</body>
+</html>
