@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ATX Local Pulse — Kiosk Content Manager</title>
+  <style>
+    body {
+      margin: 0; font-family: Arial, sans-serif;
+      background: #0f172a; color: #f8fafc; padding: 24px;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #38bdf8; padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .panel {
+      background: #1e293b; border-radius: 12px; padding: 22px; margin-bottom: 18px;
+    }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-top: 12px; margin-bottom: 4px; }
+    input {
+      width: 100%; box-sizing: border-box; padding: 10px 12px;
+      border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: #f8fafc; font-size: 15px;
+    }
+    button {
+      background: #22c55e; color: #0f172a; border: none; padding: 14px 20px;
+      border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%;
+    }
+    .btn-back {
+      background: #38bdf8; color: #0f172a; text-decoration: none;
+      padding: 9px 14px; border-radius: 8px; font-weight: bold; font-size: 14px;
+    }
+    .alert {
+      background: #14532d; border: 1px solid #22c55e; color: #bbf7d0;
+      padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 style="margin:0; font-size:22px;">Kiosk Content & Sponsor Manager</h1>
+      <a href="/" class="btn-back">← Back to Kiosk</a>
+    </div>
+
+    {% if saved %}
+    <div class="alert">✓ Settings saved to config.json! Your kiosk screen is updated immediately.</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="panel">
+        <h3 style="margin-top:0; color:#38bdf8;">1. Kiosk Branding & Host Wi-Fi</h3>
+        <label>Kiosk Brand Header</label>
+        <input type="text" name="kiosk_name" value="{{ cfg.kiosk_name }}" required />
+        <label>Neighborhood / Status Sub-Label</label>
+        <input type="text" name="location_label" value="{{ cfg.location_label }}" required />
+        <label>Host Shop Guest Wi-Fi QR String (Format: WIFI:T:WPA;S:NetworkName;P:Password;;)</label>
+        <input type="text" name="wifi_string" value="{{ cfg.wifi_string }}" required />
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0; color:#38bdf8;">2. Featured Local Sponsor / Deal</h3>
+        <label>Sponsor Business Name</label>
+        <input type="text" name="sponsor_title" value="{{ cfg.sponsor_title }}" required />
+        <label>Offer / Deal Description</label>
+        <input type="text" name="sponsor_desc" value="{{ cfg.sponsor_desc }}" required />
+        <label>Coupon / Landing Page QR URL</label>
+        <input type="text" name="sponsor_url" value="{{ cfg.sponsor_url }}" required />
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0; color:#38bdf8;">3. Featured Artist Track Names (static/music/track1-3.mp3)</h3>
+        <label>Track 1 Display Title</label>
+        <input type="text" name="track1_title" value="{{ cfg.tracks[0].title }}" required />
+        <label>Track 2 Display Title</label>
+        <input type="text" name="track2_title" value="{{ cfg.tracks[1].title }}" required />
+        <label>Track 3 Display Title</label>
+        <input type="text" name="track3_title" value="{{ cfg.tracks[2].title }}" required />
+      </div>
+
+      <button type="submit">Save & Publish to Kiosk Screen</button>
+    </form>
+  </div>
+</body>
+</html>

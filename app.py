@@ -1,11 +1,38 @@
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
 import sqlite3
 from datetime import datetime
 import qrcode
 import io
+import json
+import os
 
 app = Flask(__name__)
 DB_NAME = "kiosk_analytics.db"
+CONFIG_FILE = "config.json"
+
+DEFAULT_CONFIG = {
+    "kiosk_name": "ATX LOCAL PULSE",
+    "location_label": "Round Rock / ATX • Offline-First",
+    "sponsor_title": "South Congress Coffee Co.",
+    "sponsor_desc": "Tap below to scan & claim 15% off any iced latte next door!",
+    "sponsor_url": "https://github.com",
+    "wifi_string": "WIFI:T:WPA;S:ShopGuestWiFi;P:coffee123;;",
+    "tracks": [
+        {"title": "Your Original Single (Preview)", "file": "/static/music/track1.mp3"},
+        {"title": "East Side Midnight (ATX Indie)", "file": "/static/music/track2.mp3"},
+        {"title": "Barton Springs Groove (ATX Indie)", "file": "/static/music/track3.mp3"}
+    ]
+}
+
+def load_config():
+    if not os.path.exists(CONFIG_FILE):
+        save_config(DEFAULT_CONFIG)
+    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def save_config(data):
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)
@@ -23,7 +50,28 @@ def init_db():
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    cfg = load_config()
+    return render_template("index.html", cfg=cfg)
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin():
+    cfg = load_config()
+    saved = False
+    if request.method == "POST":
+        cfg["kiosk_name"] = request.form.get("kiosk_name", cfg["kiosk_name"])
+        cfg["location_label"] = request.form.get("location_label", cfg["location_label"])
+        cfg["sponsor_title"] = request.form.get("sponsor_title", cfg["sponsor_title"])
+        cfg["sponsor_desc"] = request.form.get("sponsor_desc", cfg["sponsor_desc"])
+        cfg["sponsor_url"] = request.form.get("sponsor_url", cfg["sponsor_url"])
+        cfg["wifi_string"] = request.form.get("wifi_string", cfg["wifi_string"])
+        cfg["tracks"] = [
+            {"title": request.form.get("track1_title", ""), "file": "/static/music/track1.mp3"},
+            {"title": request.form.get("track2_title", ""), "file": "/static/music/track2.mp3"},
+            {"title": request.form.get("track3_title", ""), "file": "/static/music/track3.mp3"}
+        ]
+        save_config(cfg)
+        saved = True
+    return render_template("admin.html", cfg=cfg, saved=saved)
 
 @app.route("/qr")
 def make_qr():
@@ -61,7 +109,6 @@ def dashboard():
     period = request.args.get("period", "30d")
     conn = sqlite3.connect(DB_NAME)
     c = conn.cursor()
-
     if period == "30d":
         c.execute("""
             SELECT event_type, item_name, COUNT(*)
@@ -77,7 +124,6 @@ def dashboard():
             GROUP BY event_type, item_name
             ORDER BY COUNT(*) DESC
         """)
-
     rows = c.fetchall()
     conn.close()
 
@@ -86,7 +132,6 @@ def dashboard():
     music_plays = sum(r[2] for r in rows if r[0] == "music_play")
     wifi_scans = sum(r[2] for r in rows if r[0] == "wifi_scan")
     total_taps = sum(r[2] for r in rows if r[0] != "camera_impression")
-
     engagement_rate = round((total_taps / impressions) * 100, 1) if impressions > 0 else 100.0
 
     return render_template(
@@ -103,4 +148,5 @@ def dashboard():
 
 if __name__ == "__main__":
     init_db()
+    load_config()
     app.run(host="127.0.0.1", port=5000, debug=True)

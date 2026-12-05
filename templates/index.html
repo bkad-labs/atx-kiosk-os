@@ -2,9 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>ATX Local Pulse — Kiosk OS v2</title>
-  <!-- Offline-compatible QR Code generator library -->
-  
+  <title>{{ cfg.kiosk_name }} — Kiosk OS</title>
   <style>
     body {
       margin: 0; font-family: Arial, sans-serif;
@@ -40,7 +38,6 @@
       padding: 10px 24px; background: #020617; font-size: 12px;
       color: #94a3b8; display: flex; justify-content: space-between;
     }
-    /* QR Modal Popup */
     #qr-modal {
       display: none; position: fixed; inset: 0;
       background: rgba(2, 6, 23, 0.88);
@@ -58,48 +55,42 @@
 </head>
 <body>
   <header>
-    <div><strong>ATX LOCAL PULSE</strong> • Interactive Community Hub</div>
-    <div id="clock">Round Rock / ATX • Offline-First</div>
+    <div><strong>{{ cfg.kiosk_name }}</strong> • Interactive Community Hub</div>
+    <div>{{ cfg.location_label }}</div>
   </header>
 
   <div class="main-grid">
-    <!-- Left Zone: Local Business Spotlight & House Wi-Fi -->
     <div class="card">
       <div>
         <h2>Neighborhood Deals & Host Perks</h2>
         <div class="ad-banner">
-          <h3 id="ad-title">South Congress Coffee Co.</h3>
-          <p id="ad-desc">Tap below to scan & claim 15% off any iced latte next door!</p>
+          <h3>{{ cfg.sponsor_title }}</h3>
+          <p>{{ cfg.sponsor_desc }}</p>
         </div>
-        <button onclick="openQR('ad_claim', 'South Congress Coffee - 15% Off', 'https://github.com')">
+        <button onclick="openQR('ad_claim', '{{ cfg.sponsor_title }}', '{{ cfg.sponsor_url }}')">
           Tap to Unlock QR Coupon
         </button>
-        <button style="background:#a855f7; color:white;" onclick="openQR('wifi_scan', 'Host Shop Guest Wi-Fi', 'WIFI:T:WPA;S:ShopGuestWiFi;P:coffee123;;')">
+        <button style="background:#a855f7; color:white;" onclick="openQR('wifi_scan', 'Host Shop Guest Wi-Fi', '{{ cfg.wifi_string }}')">
           Free Guest Wi-Fi QR Code
         </button>
       </div>
       <div style="font-size:13px; color:#94a3b8; text-align:center;">
         Want your local business or music featured here? Tap below!
         <button style="background:#334155; color:#f8fafc; font-size:14px; padding:10px;"
-                onclick="openQR('partner_inquiry', 'Feature Your Brand on ATX Local Pulse', 'https://github.com')">
+                onclick="openQR('partner_inquiry', 'Feature Your Brand on {{ cfg.kiosk_name }}', 'https://github.com')">
           Feature Your Business / Music
         </button>
       </div>
     </div>
 
-    <!-- Right Zone: Local Austin Music Deck -->
     <div class="card">
       <div>
         <h2>Featured Local Artists</h2>
-        <button class="track-btn" onclick="playTrack('Your Original Single', '/static/music/track1.mp3', 'https://github.com')">
-          ▶ Play: Your Original Single (Preview)
+        {% for t in cfg.tracks %}
+        <button class="track-btn" onclick="playTrack('{{ t.title }}', '{{ t.file }}')">
+          ▶ Play: {{ t.title }}
         </button>
-        <button class="track-btn" onclick="playTrack('East Side Midnight', '/static/music/track2.mp3', 'https://github.com')">
-          ▶ Play: East Side Midnight (ATX Indie)
-        </button>
-        <button class="track-btn" onclick="playTrack('Barton Springs Groove', '/static/music/track3.mp3', 'https://github.com')">
-          ▶ Play: Barton Springs Groove (ATX Indie)
-        </button>
+        {% endfor %}
         <button class="stop-btn" onclick="stopTrack()">■ Stop Audio</button>
       </div>
 
@@ -110,7 +101,6 @@
     </div>
   </div>
 
-  <!-- Scannable QR Code Popup -->
   <div id="qr-modal" onclick="closeQR()">
     <div class="qr-box" onclick="event.stopPropagation()">
       <h3 id="qr-title" style="margin-top:0; color:#38bdf8;">Scan With Your Phone</h3>
@@ -122,7 +112,10 @@
 
   <footer>
     <span>Anonymous foot-traffic counter • No video or personal data recorded</span>
-    <span><a href="/dashboard" style="color:#38bdf8;">View Live Analytics JSON</a></span>
+    <span>
+      <a href="/dashboard" style="color:#38bdf8; margin-right:14px;">ROI Dashboard</a>
+      <a href="/admin" style="color:#94a3b8;">Admin</a>
+    </span>
   </footer>
 
   <script>
@@ -136,7 +129,7 @@
       });
     }
 
-    function playTrack(title, filePath, artistUrl) {
+    function playTrack(title, filePath) {
       document.getElementById("now-playing").innerText = "Now Playing: " + title;
       player.src = filePath;
       player.play().catch(() => {
@@ -152,12 +145,12 @@
     }
 
     function openQR(eventType, title, url) {
-   logEvent(eventType, title);
-   document.getElementById("qr-title").innerText = title;
-   const qrContainer = document.getElementById("qrcode");
-   qrContainer.innerHTML = `<img src="/qr?url=${encodeURIComponent(url)}" width="180" height="180" alt="QR Code" />`;
-   document.getElementById("qr-modal").style.display = "flex";
- }
+      logEvent(eventType, title);
+      document.getElementById("qr-title").innerText = title;
+      const qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = `<img src="/qr?url=${encodeURIComponent(url)}" width="180" height="180" alt="QR Code" />`;
+      document.getElementById("qr-modal").style.display = "flex";
+    }
 
     function closeQR() {
       document.getElementById("qr-modal").style.display = "none";
