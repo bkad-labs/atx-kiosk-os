@@ -8,7 +8,7 @@
       margin: 0; font-family: Arial, sans-serif;
       background: #0f172a; color: #f8fafc; padding: 24px;
     }
-    .container { max-width: 680px; margin: 0 auto; }
+    .container { max-width: 720px; margin: 0 auto; }
     .header {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 2px solid #38bdf8; padding-bottom: 14px; margin-bottom: 20px;
@@ -16,14 +16,17 @@
     .panel {
       background: #1e293b; border-radius: 12px; padding: 22px; margin-bottom: 18px;
     }
-    label { display: block; font-size: 13px; color: #94a3b8; margin-top: 12px; margin-bottom: 4px; }
+    .row-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-top: 10px; margin-bottom: 4px; }
     input {
       width: 100%; box-sizing: border-box; padding: 10px 12px;
       border-radius: 8px; border: 1px solid #334155;
-      background: #0f172a; color: #f8fafc; font-size: 15px;
+      background: #0f172a; color: #f8fafc; font-size: 14px;
     }
     button {
-      background: #22c55e; color: #0f172a; border: none; padding: 14px 20px;
+      background: #22c55e; color: #0f172a; border: none; padding: 15px 20px;
       border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%;
     }
     .btn-back {
@@ -34,17 +37,20 @@
       background: #14532d; border: 1px solid #22c55e; color: #bbf7d0;
       padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: bold;
     }
+    .pin-sub {
+      border-top: 1px solid #334155; padding-top: 12px; margin-top: 14px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1 style="margin:0; font-size:22px;">Kiosk Content & Sponsor Manager</h1>
+      <h1 style="margin:0; font-size:22px;">Kiosk Content & Map Manager</h1>
       <a href="/" class="btn-back">← Back to Kiosk</a>
     </div>
 
     {% if saved %}
-    <div class="alert">✓ Settings saved to config.json! Your kiosk screen is updated immediately.</div>
+    <div class="alert">✓ Settings saved to config.json! Your kiosk screen and map pins are updated.</div>
     {% endif %}
 
     <form method="POST">
@@ -54,7 +60,7 @@
         <input type="text" name="kiosk_name" value="{{ cfg.kiosk_name }}" required />
         <label>Neighborhood / Status Sub-Label</label>
         <input type="text" name="location_label" value="{{ cfg.location_label }}" required />
-        <label>Host Shop Guest Wi-Fi QR String (Format: WIFI:T:WPA;S:NetworkName;P:Password;;)</label>
+        <label>Host Shop Guest Wi-Fi QR String</label>
         <input type="text" name="wifi_string" value="{{ cfg.wifi_string }}" required />
       </div>
 
@@ -69,7 +75,53 @@
       </div>
 
       <div class="panel">
-        <h3 style="margin-top:0; color:#38bdf8;">3. Featured Artist Track Names (static/music/track1-3.mp3)</h3>
+        <h3 style="margin-top:0; color:#38bdf8;">3. Interactive Map Pins (X: 0-100% Left, Y: 0-100% Top)</h3>
+
+        <div>
+          <strong style="color:#f87171;">Red Pin — Host Location ("You Are Here")</strong>
+          <div class="row-2">
+            <div><label>Pin Label</label><input type="text" name="pin0_name" value="{{ cfg.map_pins[0].name }}" required /></div>
+            <div><label>Description</label><input type="text" name="pin0_desc" value="{{ cfg.map_pins[0].desc }}" /></div>
+          </div>
+          <div class="row-2">
+            <div><label>X Position (0-100%)</label><input type="number" min="5" max="95" name="pin0_x" value="{{ cfg.map_pins[0].x }}" required /></div>
+            <div><label>Y Position (0-100%)</label><input type="number" min="5" max="95" name="pin0_y" value="{{ cfg.map_pins[0].y }}" required /></div>
+          </div>
+          <label>Directions / Website QR URL</label>
+          <input type="text" name="pin0_url" value="{{ cfg.map_pins[0].url }}" />
+        </div>
+
+        <div class="pin-sub">
+          <strong style="color:#38bdf8;">Blue Pin — Nearby Sponsor Deal</strong>
+          <div class="row-2">
+            <div><label>Pin Label</label><input type="text" name="pin1_name" value="{{ cfg.map_pins[1].name }}" required /></div>
+            <div><label>Description</label><input type="text" name="pin1_desc" value="{{ cfg.map_pins[1].desc }}" /></div>
+          </div>
+          <div class="row-2">
+            <div><label>X Position (0-100%)</label><input type="number" min="5" max="95" name="pin1_x" value="{{ cfg.map_pins[1].x }}" required /></div>
+            <div><label>Y Position (0-100%)</label><input type="number" min="5" max="95" name="pin1_y" value="{{ cfg.map_pins[1].y }}" required /></div>
+          </div>
+          <label>Directions / Coupon QR URL</label>
+          <input type="text" name="pin1_url" value="{{ cfg.map_pins[1].url }}" />
+        </div>
+
+        <div class="pin-sub">
+          <strong style="color:#4ade80;">Green Pin — Local Music Venue</strong>
+          <div class="row-2">
+            <div><label>Pin Label</label><input type="text" name="pin2_name" value="{{ cfg.map_pins[2].name }}" required /></div>
+            <div><label>Description</label><input type="text" name="pin2_desc" value="{{ cfg.map_pins[2].desc }}" /></div>
+          </div>
+          <div class="row-2">
+            <div><label>X Position (0-100%)</label><input type="number" min="5" max="95" name="pin2_x" value="{{ cfg.map_pins[2].x }}" required /></div>
+            <div><label>Y Position (0-100%)</label><input type="number" min="5" max="95" name="pin2_y" value="{{ cfg.map_pins[2].y }}" required /></div>
+          </div>
+          <label>Venue Map / Event QR URL</label>
+          <input type="text" name="pin2_url" value="{{ cfg.map_pins[2].url }}" />
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0; color:#38bdf8;">4. Featured Artist Track Names (static/music/track1-3.mp3)</h3>
         <label>Track 1 Display Title</label>
         <input type="text" name="track1_title" value="{{ cfg.tracks[0].title }}" required />
         <label>Track 2 Display Title</label>

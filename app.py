@@ -8,7 +8,7 @@ import os
 
 app = Flask(__name__)
 app.secret_key = "bkad-labs-offline-kiosk-secret-key"
-ADMIN_PIN = "2026"  # Change this 4-digit PIN anytime you want!
+ADMIN_PIN = "2026"
 
 DB_NAME = "kiosk_analytics.db"
 CONFIG_FILE = "config.json"
@@ -24,6 +24,11 @@ DEFAULT_CONFIG = {
         {"title": "Your Original Single (Preview)", "file": "/static/music/track1.mp3"},
         {"title": "East Side Midnight (ATX Indie)", "file": "/static/music/track2.mp3"},
         {"title": "Barton Springs Groove (ATX Indie)", "file": "/static/music/track3.mp3"}
+    ],
+    "map_pins": [
+        {"name": "You Are Here", "type": "you", "x": 50, "y": 50, "desc": "Current Host Cafe Location", "url": "https://google.com"},
+        {"name": "15% Off Coffee", "type": "deal", "x": 72, "y": 34, "desc": "2 min walk • Show QR at register", "url": "https://google.com"},
+        {"name": "Live Music Tonight", "type": "venue", "x": 28, "y": 68, "desc": "Indie Sets @ 8 PM • Scan for Directions", "url": "https://google.com"}
     ]
 }
 
@@ -31,7 +36,10 @@ def load_config():
     if not os.path.exists(CONFIG_FILE):
         save_config(DEFAULT_CONFIG)
     with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    if "map_pins" not in data:
+        data["map_pins"] = DEFAULT_CONFIG["map_pins"]
+    return data
 
 def save_config(data):
     with open(CONFIG_FILE, "w", encoding="utf-8") as f:
@@ -53,7 +61,7 @@ def init_db():
 
 @app.route("/")
 def home():
-    session.pop("unlocked", None)  # Automatically re-locks Admin/Dashboard whenever returning to Kiosk screen!
+    session.pop("unlocked", None)
     cfg = load_config()
     return render_template("index.html", cfg=cfg)
 
@@ -86,6 +94,32 @@ def admin():
             {"title": request.form.get("track1_title", ""), "file": "/static/music/track1.mp3"},
             {"title": request.form.get("track2_title", ""), "file": "/static/music/track2.mp3"},
             {"title": request.form.get("track3_title", ""), "file": "/static/music/track3.mp3"}
+        ]
+        cfg["map_pins"] = [
+            {
+                "name": request.form.get("pin0_name", "You Are Here"),
+                "type": "you",
+                "x": int(request.form.get("pin0_x", 50)),
+                "y": int(request.form.get("pin0_y", 50)),
+                "desc": request.form.get("pin0_desc", ""),
+                "url": request.form.get("pin0_url", "")
+            },
+            {
+                "name": request.form.get("pin1_name", "Local Deal"),
+                "type": "deal",
+                "x": int(request.form.get("pin1_x", 72)),
+                "y": int(request.form.get("pin1_y", 34)),
+                "desc": request.form.get("pin1_desc", ""),
+                "url": request.form.get("pin1_url", "")
+            },
+            {
+                "name": request.form.get("pin2_name", "Music Venue"),
+                "type": "venue",
+                "x": int(request.form.get("pin2_x", 28)),
+                "y": int(request.form.get("pin2_y", 68)),
+                "desc": request.form.get("pin2_desc", ""),
+                "url": request.form.get("pin2_url", "")
+            }
         ]
         save_config(cfg)
         saved = True
