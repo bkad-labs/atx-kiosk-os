@@ -56,6 +56,51 @@ def stats():
     conn.close()
     return jsonify({"summary": [{"type": r[0], "item": r[1], "count": r[2]} for r in rows]})
 
+@app.route("/dashboard")
+def dashboard():
+    period = request.args.get("period", "30d")
+    conn = sqlite3.connect(DB_NAME)
+    c = conn.cursor()
+
+    if period == "30d":
+        c.execute("""
+            SELECT event_type, item_name, COUNT(*)
+            FROM interactions
+            WHERE timestamp >= datetime('now', '-30 days', 'localtime')
+            GROUP BY event_type, item_name
+            ORDER BY COUNT(*) DESC
+        """)
+    else:
+        c.execute("""
+            SELECT event_type, item_name, COUNT(*)
+            FROM interactions
+            GROUP BY event_type, item_name
+            ORDER BY COUNT(*) DESC
+        """)
+
+    rows = c.fetchall()
+    conn.close()
+
+    impressions = sum(r[2] for r in rows if r[0] == "camera_impression")
+    ad_claims = sum(r[2] for r in rows if r[0] == "ad_claim")
+    music_plays = sum(r[2] for r in rows if r[0] == "music_play")
+    wifi_scans = sum(r[2] for r in rows if r[0] == "wifi_scan")
+    total_taps = sum(r[2] for r in rows if r[0] != "camera_impression")
+
+    engagement_rate = round((total_taps / impressions) * 100, 1) if impressions > 0 else 100.0
+
+    return render_template(
+        "dashboard.html",
+        rows=rows,
+        impressions=impressions,
+        ad_claims=ad_claims,
+        music_plays=music_plays,
+        wifi_scans=wifi_scans,
+        total_taps=total_taps,
+        engagement_rate=engagement_rate,
+        period=period
+    )
+
 if __name__ == "__main__":
     init_db()
     app.run(host="127.0.0.1", port=5000, debug=True)

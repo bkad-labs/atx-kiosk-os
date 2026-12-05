@@ -54,7 +54,9 @@
       <h1 style="margin:0;">ATX Local Pulse • Sponsor & Host Analytics</h1>
       <p style="margin:4px 0 0 0; color:#94a3b8;">Offline-First Proof-of-Engagement Report • Powered by bkad-labs</p>
     </div>
-    <div>
+    <div style="display:flex; gap:10px;">
+      <a href="/dashboard?period=30d" class="btn" style="background:{{ '#22c55e' if period == '30d' else '#334155' }}; color:white;">Last 30 Days</a>
+      <a href="/dashboard?period=all" class="btn" style="background:{{ '#22c55e' if period == 'all' else '#334155' }}; color:white;">All-Time</a>
       <a href="/" class="btn">← Back to Kiosk Screen</a>
     </div>
   </div>
