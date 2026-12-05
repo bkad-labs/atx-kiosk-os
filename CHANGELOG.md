@@ -1,3 +1,28 @@
+## v6.1 — Air-Gapped Interactive Neighborhood Map & Pin CMS
+### Feature Overview
+Expanded the Kiosk UI (`index.html`) into a 3-column layout (**Neighborhood Deals + Explore Nearby Map + Featured Local Artists**) and extended the PIN-protected `/admin` panel (`admin.html` & `app.py`) to manage map pins without editing code.
+
+### Troubleshooting & Engineering Resolutions
+1. **External Map Asset Truncation (`unpkg.com` / `cdnjs`):**
+   - *Issue:* Attempting to download external `leaflet.js` and `leaflet.css` files via terminal copy-paste truncated the `@1.9.4/dist/` URL path, resulting in an uninitialized blank map container.
+   - *Resolution:* Eliminated third-party mapping library dependencies entirely by building a **100% self-contained HTML5/CSS percentage-coordinate map overlay** (`index.html`). Supports custom local map backgrounds (`/static/map/neighborhood.png`) with a fallback tactical grid, clickable color-coded pins (`You Are Here`, `Local Deals`, `Music Venues`), `map_pin_tap` SQLite tracking, and instant QR direction popups.
+2. **Configuration Schema Recovery (`JSONDecodeError`):**
+   - *Issue:* Manual edits to `config.json` introduced a syntax error (`json.decoder.JSONDecodeError: Expecting value: line 21 column 3`), preventing `load_config()` from booting the Flask server.
+   - *Resolution:* Reset `config.json` to regenerate cleanly from `DEFAULT_CONFIG`, added backward-compatible key checks (`if "map_pins" not in data`) in `app.py`, and built full visual pin editing (`X/Y%` coordinates, labels, descriptions, and QR URLs) directly into `/admin` so operators never need to hand-edit JSON files.
+
+---
+
+## v5.1 — Touchscreen Operator PIN Security & Session Auto-Lock
+### Feature Overview
+Added touchscreen keypad authentication (`login.html`) protecting `/admin` and `/dashboard` behind a configurable 4-digit `ADMIN_PIN` with automatic session lock (`session.pop("unlocked", None)`) whenever the UI returns to the public kiosk home route (`/`).
+
+---
+
+## v5.0 — Local Content Management System (`/admin`)
+### Feature Overview
+Replaced hardcoded HTML sponsors and track titles with a local JSON-backed configuration engine (`config.json`), allowing operators to update kiosk branding, host guest Wi-Fi QR strings, sponsor deals, and artist track titles live from the browser.
+
+---
 ## v4.0 — Visual Advertiser & Host ROI Report Dashboard (`/dashboard`)
 ### Feature Overview
 Built a dedicated visual reporting interface (`/dashboard`) that transforms raw SQLite interaction logs into an executive-ready Proof-of-Engagement report for host venues and local business sponsors.
